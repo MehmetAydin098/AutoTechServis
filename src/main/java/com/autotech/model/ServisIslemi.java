@@ -325,6 +325,30 @@ public abstract class ServisIslemi implements Fiyatlandirilabilir {
         return Collections.unmodifiableList(kullanilanParcalar);
     }
 
+    /**
+     * Dosya veya veritabanından iş emri yüklenirken durum, parça maliyeti ve parça listesini geri yükler.
+     */
+    public void kayitliVerileriYukle(ServisDurumu kayitliDurum, double kayitliParcaMaliyeti,
+                                     double kayitliIskontoYuzdesi, List<String> kayitliParcalar) {
+        if (kayitliDurum != null) {
+            this.durum = kayitliDurum;
+        }
+        if (kayitliParcaMaliyeti >= 0) {
+            this.parcaMaliyeti = kayitliParcaMaliyeti;
+        }
+        if (kayitliIskontoYuzdesi >= 0 && kayitliIskontoYuzdesi <= 100) {
+            this.iskontoYuzdesi = kayitliIskontoYuzdesi;
+        }
+        if (kayitliParcalar != null) {
+            this.kullanilanParcalar.clear();
+            for (String parca : kayitliParcalar) {
+                if (parca != null && !parca.isBlank()) {
+                    this.kullanilanParcalar.add(parca.trim());
+                }
+            }
+        }
+    }
+
     @Override
     public String toString() {
         return String.format(Locale.forLanguageTag("tr-TR"),

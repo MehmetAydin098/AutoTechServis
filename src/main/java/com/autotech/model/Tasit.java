@@ -147,6 +147,23 @@ public abstract class Tasit implements Onarilabilir, Comparable<Tasit> {
         }
     }
 
+    /**
+     * Dosya veya veritabanından kayıt yüklenirken durum, lift ve geçmiş bilgilerini
+     * ek log satırı üretmeden geri yükler.
+     */
+    public void kayitliDurumVeLiftYukle(ServisDurumu kayitliDurum, String kayitliLiftKodu, List<String> kayitliGecmis) {
+        if (kayitliDurum != null) {
+            this.servisDurumu = kayitliDurum;
+        }
+        this.atananLiftKodu = (kayitliLiftKodu != null && !kayitliLiftKodu.isBlank()) ? kayitliLiftKodu.trim() : null;
+        if (kayitliGecmis != null && !kayitliGecmis.isEmpty()) {
+            this.servisGecmisi.clear();
+            for (String kayit : kayitliGecmis) {
+                hamGecmisKaydiYukle(kayit);
+            }
+        }
+    }
+
     // --- Lift tahsisi ve gecikme kontrolü ---
 
     /**
