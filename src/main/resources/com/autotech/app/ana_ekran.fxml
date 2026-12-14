@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/23"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.autotech.app.AnaEkranController"
+            prefWidth="1180.0" prefHeight="740.0"
+            stylesheets="@style.css">
+
+    <!-- ÜST BAŞLIK ÇUBUĞU -->
+    <top>
+        <HBox spacing="14" alignment="CENTER_LEFT" styleClass="header-bar">
+            <VBox spacing="2">
+                <Label text="AutoTechServis Yönetim Paneli" styleClass="header-title"/>
+                <Label fx:id="lblPersonelBilgi" text="Kullanıcı: -" styleClass="header-subtitle"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblDbRozet" text="Mod: Dosya" styleClass="header-subtitle"/>
+            <Button text="Verileri Kaydet" styleClass="btn-success" onAction="#verileriKaydet"/>
+            <Button text="Güvenli Çıkış" styleClass="btn-danger" onAction="#guvenliCikis"/>
+        </HBox>
+    </top>
+
+    <!-- ANA SEKMELER -->
+    <center>
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE">
+            <!-- SEKME 1: TAŞITLAR VE EKSPERTİZ -->
+            <Tab text="Taşıtlar ve Ekspertiz">
+                <VBox spacing="10">
+                    <padding>
+                        <Insets top="12" right="14" bottom="12" left="14"/>
+                    </padding>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <TextField fx:id="txtArama" promptText="Plaka, şasi no veya müşteri ara..." prefWidth="240"/>
+                        <ComboBox fx:id="cmbSiralama" prefWidth="260"/>
+                        <Button text="Yenile" styleClass="btn-secondary" onAction="#tasitTablosunuYenile"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="+ Yeni Araç Kabulü" styleClass="btn-primary" onAction="#yeniAracKabulDialogAc"/>
+                        <Button text="Arıza Kaydı Ekle" styleClass="btn-warning" onAction="#seciliAracaArizaEkle"/>
+                    </HBox>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Label text="Seçili Araç Durumu:"/>
+                        <ComboBox fx:id="cmbYeniDurum" prefWidth="170"/>
+                        <Button text="Durumu Güncelle" styleClass="btn-success" onAction="#seciliAracDurumGuncelle"/>
+                        <Label text="Tahmini Teslim (+Saat):"/>
+                        <Spinner fx:id="spnTeslimSaat" prefWidth="80"/>
+                        <Button text="Teslimi Güncelle" styleClass="btn-secondary" onAction="#seciliAracTeslimGuncelle"/>
+                    </HBox>
+
+                    <SplitPane orientation="VERTICAL" dividerPositions="0.62" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="tblTasitlar">
+                            <columns>
+                                <TableColumn fx:id="colPlaka" text="Plaka" prefWidth="105"/>
+                                <TableColumn fx:id="colSasi" text="Şasi No" prefWidth="145"/>
+                                <TableColumn fx:id="colKategori" text="Kategori" prefWidth="145"/>
+                                <TableColumn fx:id="colMarkaModel" text="Marka / Model" prefWidth="150"/>
+                                <TableColumn fx:id="colYil" text="Yıl" prefWidth="60"/>
+                                <TableColumn fx:id="colKm" text="Km" prefWidth="85"/>
+                                <TableColumn fx:id="colMusteri" text="Müşteri" prefWidth="135"/>
+                                <TableColumn fx:id="colLift" text="Lift" prefWidth="80"/>
+                                <TableColumn fx:id="colDurum" text="Durum" prefWidth="110"/>
+                                <TableColumn fx:id="colTeslim" text="Teslim / Gecikme" prefWidth="155"/>
+                            </columns>
+                        </TableView>
+
+                        <VBox spacing="4">
+                            <padding>
+                                <Insets top="6" right="4" bottom="4" left="4"/>
+                            </padding>
+                            <Label text="Seçili Araç Ekspertiz Özeti ve Servis Geçmişi" styleClass="section-label"/>
+                            <TextArea fx:id="txtAracDetay" editable="false" wrapText="true"
+                                      styleClass="mono-area" VBox.vgrow="ALWAYS"/>
+                        </VBox>
+                    </SplitPane>
+                </VBox>
+            </Tab>
+
+            <!-- SEKME 2: İŞ EMİRLERİ VE FATURALANDIRMA -->
+            <Tab text="İş Emirleri ve Faturalar">
+                <VBox spacing="10">
+                    <padding>
+                        <Insets top="12" right="14" bottom="12" left="14"/>
+                    </padding>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Button text="+ Yeni İş Emri Aç" styleClass="btn-primary" onAction="#yeniIsEmriDialogAc"/>
+                        <Button text="Parça Ekle &amp; Stoktan Düş" styleClass="btn-warning" onAction="#isEmrineParcaEkleDialogAc"/>
+                        <Button text="İskonto Uygula (%)" styleClass="btn-secondary" onAction="#isEmrineIskontoUygula"/>
+                        <Button text="Faturayı Dosyaya Yazdır" styleClass="btn-success" onAction="#seciliFaturaYazdir"/>
+                        <Button text="Kayıtlı Fatura Oku" styleClass="btn-secondary" onAction="#kayitliFaturaOku"/>
+                    </HBox>
+
+                    <SplitPane orientation="VERTICAL" dividerPositions="0.48" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="tblIsEmirleri">
+                            <columns>
+                                <TableColumn fx:id="colEmirNo" text="İş Emri No" prefWidth="95"/>
+                                <TableColumn fx:id="colEmirPlaka" text="Plaka" prefWidth="105"/>
+                                <TableColumn fx:id="colEmirTur" text="İşlem Türü" prefWidth="195"/>
+                                <TableColumn fx:id="colEmirUsta" text="Sorumlu Usta" prefWidth="130"/>
+                                <TableColumn fx:id="colEmirUzmanlik" text="Uzmanlık Alanı" prefWidth="205"/>
+                                <TableColumn fx:id="colEmirSure" text="Süre (sa)" prefWidth="75"/>
+                                <TableColumn fx:id="colEmirDurum" text="Durum" prefWidth="115"/>
+                                <TableColumn fx:id="colEmirToplam" text="Genel Toplam" prefWidth="130"/>
+                            </columns>
+                        </TableView>
+
+                        <VBox spacing="4">
+                            <padding>
+                                <Insets top="6" right="4" bottom="4" left="4"/>
+                            </padding>
+                            <Label text="Fatura Önizleme / Okunan Fatura İçeriği" styleClass="section-label"/>
+                            <TextArea fx:id="txtFaturaOnizleme" editable="false" wrapText="false"
+                                      styleClass="mono-area" VBox.vgrow="ALWAYS"/>
+                        </VBox>
+                    </SplitPane>
+                </VBox>
+            </Tab>
+
+            <!-- SEKME 3: LİFT DOLULUK PLANI -->
+            <Tab text="Atölye Lift İstasyonları">
+                <VBox spacing="12">
+                    <padding>
+                        <Insets top="12" right="14" bottom="12" left="14"/>
+                    </padding>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="Araç Seç:"/>
+                        <ComboBox fx:id="cmbLiftArac" prefWidth="280"/>
+                        <Label text="Lift İstasyonu:"/>
+                        <ComboBox fx:id="cmbLiftSecim" prefWidth="260"/>
+                        <Button text="Lift Tahsis Et" styleClass="btn-primary" onAction="#liftTahsisEt"/>
+                        <Button text="Seçili Lifti Boşalt" styleClass="btn-danger" onAction="#seciliLiftiBosalt"/>
+                    </HBox>
+
+                    <TableView fx:id="tblLiftler" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colLiftKodu" text="Lift Kodu" prefWidth="110"/>
+                            <TableColumn fx:id="colLiftAdi" text="İstasyon Adı" prefWidth="240"/>
+                            <TableColumn fx:id="colLiftTipi" text="Lift Tipi" prefWidth="190"/>
+                            <TableColumn fx:id="colLiftKapasite" text="Maks. Kapasite" prefWidth="130"/>
+                            <TableColumn fx:id="colLiftDurum" text="Doluluk Durumu" prefWidth="220"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <!-- SEKME 4: YEDEK PARÇA VE EŞ ZAMANLI STOK SİMÜLASYONU -->
+            <Tab text="Yedek Parça ve Stok Simülasyonu">
+                <VBox spacing="10">
+                    <padding>
+                        <Insets top="12" right="14" bottom="12" left="14"/>
+                    </padding>
+
+                    <HBox spacing="8" alignment="CENTER_LEFT">
+                        <Button text="+ Seçili Parçaya Stok Ekle" styleClass="btn-success" onAction="#seciliParcayaStokEkle"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Simülasyon Usta Sayısı:"/>
+                        <Spinner fx:id="spnSimUstaSayisi" prefWidth="70"/>
+                        <Label text="Kişi Başı Adet:"/>
+                        <Spinner fx:id="spnSimAdet" prefWidth="70"/>
+                        <Button text="Eş Zamanlı Stok Düşüm Simülasyonu" styleClass="btn-warning"
+                                onAction="#esZamanliStokSimulasyonuBaslat"/>
+                    </HBox>
+
+                    <SplitPane orientation="VERTICAL" dividerPositions="0.55" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="tblParcalar">
+                            <columns>
+                                <TableColumn fx:id="colParcaKodu" text="Parça Kodu" prefWidth="120"/>
+                                <TableColumn fx:id="colParcaAdi" text="Parça Adı" prefWidth="270"/>
+                                <TableColumn fx:id="colParcaMotor" text="Uyumlu Motor Tipi" prefWidth="200"/>
+                                <TableColumn fx:id="colParcaFiyat" text="Birim Fiyat" prefWidth="130"/>
+                                <TableColumn fx:id="colParcaStok" text="Stok Adedi" prefWidth="100"/>
+                                <TableColumn fx:id="colParcaEsik" text="Kritik Eşik" prefWidth="100"/>
+                            </columns>
+                        </TableView>
+
+                        <VBox spacing="4">
+                            <padding>
+                                <Insets top="6" right="4" bottom="4" left="4"/>
+                            </padding>
+                            <Label text="Simülasyon Sonucu ve Stok Hareket Logları" styleClass="section-label"/>
+                            <TextArea fx:id="txtStokLog" editable="false" wrapText="true"
+                                      styleClass="mono-area" VBox.vgrow="ALWAYS"/>
+                        </VBox>
+                    </SplitPane>
+                </VBox>
+            </Tab>
+
+            <!-- SEKME 5: GECİKME VE SİSTEM UYARILARI -->
+            <Tab text="Gecikme ve Uyarılar">
+                <VBox spacing="10">
+                    <padding>
+                        <Insets top="12" right="14" bottom="12" left="14"/>
+                    </padding>
+
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="Arka Plan Takip Thread'i (Geciken Araçlar &amp; Kritik Stoklar)" styleClass="section-label"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Anlık Tarama Yap" styleClass="btn-primary" onAction="#anlikUyariTaramaYap"/>
+                    </HBox>
+
+                    <TextArea fx:id="txtUyarilar" editable="false" wrapText="true"
+                              styleClass="mono-area" VBox.vgrow="ALWAYS"/>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+
+    <!-- ALT DURUM ÇUBUĞU -->
+    <bottom>
+        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="status-bar">
+            <Label fx:id="lblDurumMesaji" text="Sistem hazır."/>
+        </HBox>
+    </bottom>
+</BorderPane>

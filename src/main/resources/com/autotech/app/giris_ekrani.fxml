@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/23"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.autotech.app.GirisEkraniController"
+           prefWidth="480.0" prefHeight="430.0"
+           stylesheets="@style.css">
+    <padding>
+        <Insets top="24" right="24" bottom="24" left="24"/>
+    </padding>
+
+    <VBox spacing="14" alignment="CENTER_LEFT" maxWidth="400" styleClass="login-card">
+        <VBox spacing="4" alignment="CENTER">
+            <Label text="AutoTechServis" styleClass="login-title"/>
+            <Label text="Otomotiv ve Ağır Vasıta Servis Otomasyonu" styleClass="login-subtitle"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Kullanıcı Adı"/>
+            <TextField fx:id="txtKullaniciAdi" promptText="Kullanıcı adınızı girin (ör. admin)"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Şifre"/>
+            <PasswordField fx:id="txtSifre" promptText="Şifrenizi girin (ör. 1234)" onAction="#girisYap"/>
+        </VBox>
+
+        <Label fx:id="lblHata" styleClass="error-label" wrapText="true"/>
+
+        <Button fx:id="btnGiris" text="Sisteme Giriş Yap" maxWidth="Infinity"
+                styleClass="btn-primary" onAction="#girisYap"/>
+
+        <Label fx:id="lblDbDurum" styleClass="info-box" maxWidth="Infinity" wrapText="true"/>
+
+        <Label text="Demo Hesaplar: admin/1234 | usta1/1234 | evusta/1234 | tirusta/1234"
+               styleClass="login-subtitle" wrapText="true"/>
+    </VBox>
+</StackPane>
