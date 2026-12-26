@@ -24,7 +24,7 @@ public class ElektrikliBinekArac extends BinekArac {
                 YakitVeMotorTipi.ELEKTRIKLI, kasaTipi, kapiSayisi, true);
         setBataryaKapasitesiKwh(bataryaKapasitesiKwh);
         setBataryaSaglikYuzdesi(bataryaSaglikYuzdesi);
-        this.yuksekVoltajIzolasyonUygunMu = yuksekVoltajIzolasyonUygunMu;
+        setYuksekVoltajIzolasyonUygunMu(yuksekVoltajIzolasyonUygunMu);
     }
 
     /**
@@ -91,6 +91,12 @@ public class ElektrikliBinekArac extends BinekArac {
 
     public void setYuksekVoltajIzolasyonUygunMu(boolean yuksekVoltajIzolasyonUygunMu) {
         this.yuksekVoltajIzolasyonUygunMu = yuksekVoltajIzolasyonUygunMu;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + String.format(Locale.forLanguageTag("tr-TR"), " | Batarya: %.0f kWh (SoH %%%.1f)",
+                bataryaKapasitesiKwh, bataryaSaglikYuzdesi);
     }
 }
 

@@ -114,7 +114,7 @@ public final class TasitSiralamalari {
      */
     public static List<Tasit> siralanmisKopyaGetir(Collection<Tasit> tasitlar, SiralamaOlcutu olcut) {
         List<Tasit> kopya = new ArrayList<>(tasitlar == null ? List.of() : tasitlar);
-        kopya.sort(comparatorGetir(olcut));
+        yerindeSirala(kopya, olcut);
         return kopya;
     }
 

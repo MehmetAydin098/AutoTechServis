@@ -20,8 +20,8 @@ public class CekiciTir extends AgirVasita {
         super(plaka, sasiNo, marka, model, uretimYili, kilometre, musteriAdi,
                 azamiYukTon, dingilSayisi, havaliFrenBasinciBar);
         setMotorBeygirGucu(motorBeygirGucu);
-        this.dorseBagliMi = dorseBagliMi;
-        this.retarderVarMi = retarderVarMi;
+        setDorseBagliMi(dorseBagliMi);
+        setRetarderVarMi(retarderVarMi);
     }
 
     @Override
@@ -69,6 +69,12 @@ public class CekiciTir extends AgirVasita {
 
     public void setRetarderVarMi(boolean retarderVarMi) {
         this.retarderVarMi = retarderVarMi;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + String.format(" | %d HP (%s)",
+                motorBeygirGucu, dorseBagliMi ? "Dorseli" : "Dorsesiz");
     }
 }
 

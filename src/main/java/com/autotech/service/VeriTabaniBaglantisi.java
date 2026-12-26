@@ -86,9 +86,7 @@ public class VeriTabaniBaglantisi {
     }
 
     public VeriTabaniBaglantisi(String jdbcUrl, String kullaniciAdi, String sifre) {
-        this.jdbcUrl = jdbcUrl;
-        this.kullaniciAdi = kullaniciAdi;
-        this.sifre = sifre;
+        baglantiBilgileriniGuncelle(jdbcUrl, kullaniciAdi, sifre);
         this.baglantiAktif = false;
         this.sonDurumMesaji = "Henüz veritabanına bağlanılmadı.";
         this.varsayilanPersoneller = List.of(

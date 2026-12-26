@@ -2,12 +2,15 @@ package com.autotech.app;
 
 import com.autotech.exception.GecersizAracVerisiException;
 import com.autotech.exception.UyumsuzParcaVeLiftException;
+import com.autotech.exception.YetersizStokException;
 import com.autotech.model.BinekArac;
 import com.autotech.model.CekiciTir;
 import com.autotech.model.DizelBinekArac;
 import com.autotech.model.ElektrikliBinekArac;
 import com.autotech.model.ElektronikArizaIslemi;
+import com.autotech.model.Fiyatlandirilabilir;
 import com.autotech.model.MekanikOnarimIslemi;
+import com.autotech.model.Onarilabilir;
 import com.autotech.model.ServisDurumu;
 import com.autotech.model.ServisIslemi;
 import com.autotech.model.Tasit;
@@ -38,7 +41,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class Main {
 
-    private static final ServisYonetimMerkezi MERKEZ = new ServisYonetimMerkezi();
+    private static final ServisYonetimMerkezi MERKEZ = ServisYonetimMerkezi.getInstance();
     private static final AtomicBoolean JAVAFX_BASLATILDI = new AtomicBoolean(false);
     private static Stage aktifFxPencere;
 
@@ -58,7 +61,7 @@ public class Main {
 
         try (Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8)) {
             boolean devam = true;
-            while (devam) {
+            do {
                 anaMenuyuYazdir();
                 int secim = tamsayiOku(scanner, "Seçiminiz (1-10): ");
                 System.out.println();
@@ -79,7 +82,9 @@ public class Main {
                     }
                     default -> System.out.println("Geçersiz seçim! Lütfen 1 ile 10 arasında bir sayı girin.");
                 }
-            }
+            } while (devam);
+        } finally {
+            MERKEZ.durumTakipThreadDurdur();
         }
     }
 
@@ -179,7 +184,10 @@ public class Main {
             System.out.println("  " + yeniTasit);
             System.out.println("  Ekspertiz Özeti: " + yeniTasit.ekspertizOzetiniGetir());
         } catch (GecersizAracVerisiException e) {
-            System.out.println("[VERİ DOĞRULAMA HATASI] " + e.getMessage());
+            String alanDetay = e.getAlanAdi() != null
+                    ? String.format(" (Alan: %s, Değer: %s)", e.getAlanAdi(), e.getHataliDeger())
+                    : "";
+            System.out.println("[VERİ DOĞRULAMA HATASI] " + e.getMessage() + alanDetay);
         }
     }
 
@@ -213,8 +221,21 @@ public class Main {
 
     private static void plakaVeyaSasiSorgula(Scanner scanner) {
         System.out.println("--- 3. Plaka veya Şasi Numarasına Göre Detaylı Sorgulama ---");
-        String sorgu = metinOku(scanner, "Plaka, Şasi No veya Müşteri Adı girin: ");
-        List<Tasit> eslesenler = MERKEZ.plakaVeyaSasiIleAra(sorgu);
+        String sorgu = metinOku(scanner, "Plaka, Şasi No veya Müşteri Adı girin (boş = tümü): ");
+        ServisDurumu durumFiltre = null;
+        if (evetHayirOku(scanner, "Belirli bir servis durumuna göre filtrelemek ister misiniz? (E/H): ")) {
+            ServisDurumu[] durumlar = ServisDurumu.values();
+            for (int i = 0; i < durumlar.length; i++) {
+                System.out.printf("  %d) %s%n", i + 1, durumlar[i].getGorunenAd());
+            }
+            int dSecim = tamsayiOku(scanner, "Durum (1-" + durumlar.length + "): ");
+            if (dSecim >= 1 && dSecim <= durumlar.length) {
+                durumFiltre = durumlar[dSecim - 1];
+            }
+        }
+        List<Tasit> eslesenler = (durumFiltre == null)
+                ? MERKEZ.plakaVeyaSasiIleAra(sorgu)
+                : MERKEZ.plakaVeyaSasiIleAra(sorgu, durumFiltre);
         if (eslesenler.isEmpty()) {
             System.out.println("Aranan kritere uygun taşıt bulunamadı.");
             return;
@@ -223,6 +244,7 @@ public class Main {
             System.out.println("============================================================");
             System.out.println(t);
             System.out.println("Şasi No         : " + t.getSasiNo());
+            System.out.println("Kayıtlı (HashSet): " + (MERKEZ.getTasitDeposu().icerirMi(t) ? "Doğrulandı" : "Hayır"));
             System.out.println("Kabul Tarihi    : " + TarihVeMetinAraclari.tarihSaatFormatla(t.getKabulTarihi()));
             System.out.println("Tahmini Teslim  : " + TarihVeMetinAraclari.tarihSaatFormatla(t.getTahminiTeslimTarihi())
                     + " (" + TarihVeMetinAraclari.kalanVeyaGecikmeMetni(t.getTahminiTeslimTarihi(),
@@ -235,9 +257,21 @@ public class Main {
                 System.out.println("  * " + islem);
             }
 
+            // Interface referansı (Onarilabilir) üzerinden servis geçmişi okuma
+            Onarilabilir onarilabilirArac = t;
             System.out.println("Servis Geçmişi:");
-            for (String kayit : t.servisGecmisiniGetir()) {
+            for (String kayit : onarilabilirArac.servisGecmisiniGetir()) {
                 System.out.println("  - " + kayit);
+            }
+        }
+
+        if (evetHayirOku(scanner, "\nSistemden plaka ile taşıt kaydı silmek ister misiniz? (E/H): ")) {
+            String silinecekPlaka = metinOku(scanner, "Silinecek araç plakası: ");
+            try {
+                MERKEZ.tasitKaydiniSil(silinecekPlaka);
+                System.out.println("[BAŞARILI] Taşıt ve bağlı kayıtları sistemden silindi.");
+            } catch (GecersizAracVerisiException e) {
+                System.out.println("[SİLME HATASI] " + e.getMessage());
             }
         }
     }
@@ -254,14 +288,17 @@ public class Main {
         }
         Tasit tasit = tasitOpt.get();
         System.out.println("Seçili Araç: " + tasit);
+        UzmanlikAlani onerilen = MekanikOnarimIslemi.uygunUzmanlikOner(tasit);
+        System.out.println("Önerilen Uzmanlık: " + onerilen.getAciklama());
         System.out.println("İşlem Türü: 1) Mekanik Onarım   2) Elektronik Arıza / Diyagnostik");
         int tur = tamsayiOku(scanner, "Seçim (1-2): ");
 
         UzmanlikAlani[] uzmanliklar = UzmanlikAlani.values();
         System.out.println("Uzmanlık Alanı Seçin:");
         for (int i = 0; i < uzmanliklar.length; i++) {
-            System.out.printf("  %d) %s (%.0f TL/saat)%n", i + 1,
-                    uzmanliklar[i].getAciklama(), uzmanliklar[i].getSaatlikIscilikUcreti());
+            String yetkiNotu = uzmanliklar[i].isAgirVasitaYetkiliMi() ? " [Ağır Vasıta Yetkili]" : "";
+            System.out.printf("  %d) %s (%.0f TL/saat)%s%n", i + 1,
+                    uzmanliklar[i].getAciklama(), uzmanliklar[i].getSaatlikIscilikUcreti(), yetkiNotu);
         }
         int uzmSecim = tamsayiOku(scanner, "Uzmanlık (1-" + uzmanliklar.length + "): ");
         if (uzmSecim < 1 || uzmSecim > uzmanliklar.length) {
@@ -298,15 +335,19 @@ public class Main {
                 MERKEZ.getYedekParcaDeposu().tumParcalariGetir().forEach(p -> System.out.println("  " + p));
                 String parcaKodu = metinOku(scanner, "Parça Kodu: ");
                 int adet = tamsayiOku(scanner, "Adet: ");
-                boolean dusuldu = MERKEZ.isEmrineParcaEkleVeStoktanDus(islem.getIsEmriNo(), parcaKodu, adet, usta);
-                System.out.println(dusuldu
-                        ? "[BAŞARILI] Parça iş emrine eklendi ve stoktan düşüldü."
-                        : "[UYARI] Depo stoğu yetersiz olduğu için parça eklenemedi.");
+                MERKEZ.isEmrineParcaEkleVeStoktanDus(islem.getIsEmriNo(), parcaKodu, adet, usta);
+                System.out.println("[BAŞARILI] Parça iş emrine eklendi ve stoktan düşüldü.");
             }
         } catch (UyumsuzParcaVeLiftException e) {
-            System.out.println("[UYUMLULUK ENGELİ] " + e.getMessage());
+            System.out.printf("[UYUMLULUK ENGELİ | Tür: %s | Plaka: %s] %s%n",
+                    e.getUyumsuzlukTuru(), e.getAracPlakasi(), e.getMessage());
         } catch (GecersizAracVerisiException e) {
             System.out.println("[VERİ HATASI] " + e.getMessage());
+        } catch (YetersizStokException e) {
+            System.out.printf("[YETERSİZ STOK] %s için %d adet istendi, mevcut stok: %d%n",
+                    e.getParcaKodu(), e.getTalepEdilenAdet(), e.getMevcutStok());
+        } catch (Exception e) {
+            System.out.println("[BEKLENMEYEN HATA] " + e.getMessage());
         }
     }
 
@@ -315,11 +356,18 @@ public class Main {
     private static void liftDolulukVeTahsis(Scanner scanner) {
         System.out.println("--- 5. Atölye Lift Doluluk Planı ve İstasyon Tahsisi ---");
         MERKEZ.tumLiftleriGetir().forEach(l -> System.out.println("  " + l));
-        System.out.println("\n1) Araca Lift Tahsis Et   2) Lift İstasyonunu Boşalt   0) Geri");
+        System.out.println();
+        System.out.println(MERKEZ.haftalikLiftPlaniniFormatla());
+        System.out.println("1) Araca Lift Tahsis Et   2) Lift İstasyonunu Boşalt   0) Geri");
         int alt = tamsayiOku(scanner, "Seçim: ");
         try {
             if (alt == 1) {
                 String plaka = metinOku(scanner, "Araç Plakası: ");
+                MERKEZ.plakaIleBul(plaka).ifPresent(t -> {
+                    List<ServisYonetimMerkezi.LiftIstasyonu> uygunBoslar = MERKEZ.uygunBosLiftleriGetir(t);
+                    System.out.println("Bu araç için uygun boş liftler (" + uygunBoslar.size() + "):");
+                    uygunBoslar.forEach(l -> System.out.println("  -> " + l.getLiftKodu() + " (" + l.getLiftAdi() + ")"));
+                });
                 String liftKodu = metinOku(scanner, "Lift Kodu (ör. LIFT-B1, LIFT-A1): ");
                 MERKEZ.liftTahsisEt(plaka, liftKodu);
                 System.out.println("[BAŞARILI] " + plaka + " -> " + liftKodu + " istasyonuna alındı.");
@@ -340,7 +388,7 @@ public class Main {
     private static void yedekParcaVeStokSimulasyonu(Scanner scanner) {
         System.out.println("--- 6. Yedek Parça Envanteri ve Eş Zamanlı Stok Düşüm Simülasyonu ---");
         MERKEZ.getYedekParcaDeposu().tumParcalariGetir().forEach(p -> System.out.println("  " + p));
-        System.out.println("\n1) Eş Zamanlı Stok Düşüm Simülasyonu Çalıştır   2) Stoğa Parça Ekle   3) Stok Logları   0) Geri");
+        System.out.println("\n1) Eş Zamanlı Stok Düşüm Simülasyonu Çalıştır   2) Stoğa Parça Ekle   3) Stok Logları   4) Atölye Sarf Çıkışı   0) Geri");
         int alt = tamsayiOku(scanner, "Seçim: ");
         if (alt == 1) {
             String kod = metinOku(scanner, "Simüle edilecek Parça Kodu (ör. DZL-ENJ-01): ");
@@ -359,6 +407,16 @@ public class Main {
             }
         } else if (alt == 3) {
             MERKEZ.getYedekParcaDeposu().stokHareketLoglariniGetir().forEach(System.out::println);
+        } else if (alt == 4) {
+            String kod = metinOku(scanner, "Atölye sarf çıkışı yapılacak Parça Kodu: ");
+            int adet = tamsayiOku(scanner, "Adet: ");
+            String usta = metinOku(scanner, "Teslim Alan Usta: ");
+            try {
+                boolean ok = MERKEZ.getYedekParcaDeposu().stoktanDus(kod, adet, usta);
+                System.out.println(ok ? "[BAŞARILI] Stoktan düşüldü." : "[UYARI] Yetersiz stok!");
+            } catch (UyumsuzParcaVeLiftException | IllegalArgumentException e) {
+                System.out.println("[HATA] " + e.getMessage());
+            }
         }
     }
 
@@ -379,6 +437,9 @@ public class Main {
         try {
             if (alt == 1) {
                 String plaka = metinOku(scanner, "Araç Plakası: ");
+                MERKEZ.plakaIleBul(plaka).ifPresent(t -> System.out.println(
+                        "Mevcut Durum: " + t.getServisDurumu().getGorunenAd()
+                                + " | Önerilen Sonraki Aşama: " + t.getServisDurumu().sonrakiAsama().getGorunenAd()));
                 ServisDurumu[] durumlar = ServisDurumu.values();
                 for (int i = 0; i < durumlar.length; i++) {
                     System.out.printf("  %d) %s%n", i + 1, durumlar[i].getGorunenAd());
@@ -405,7 +466,7 @@ public class Main {
         System.out.println("--- 8. İş Emirleri ve Faturaları Dosyaya Yazdırma / Okuma ---");
         List<ServisIslemi> emirler = MERKEZ.tumIsEmirleriniGetir();
         emirler.forEach(e -> System.out.println("  " + e));
-        System.out.println("\n1) İş Emrine İskonto Uygula   2) Faturayı Dosyaya Yazdır   3) Kayıtlı Fatura Oku   0) Geri");
+        System.out.println("\n1) İş Emrine İskonto Uygula   2) Faturayı Dosyaya Yazdır   3) Kayıtlı Fatura Oku   4) Runnable Atölye Raporu Üret   0) Geri");
         int alt = tamsayiOku(scanner, "Seçim: ");
         try {
             if (alt == 1) {
@@ -413,9 +474,12 @@ public class Main {
                 double yuzde = ondalikOku(scanner, "İskonto Yüzdesi (0-100): ");
                 ServisIslemi islem = MERKEZ.isEmriBul(no)
                         .orElseThrow(() -> new GecersizAracVerisiException("isEmriNo", no, "İş emri bulunamadı."));
-                islem.iskontoUygula(yuzde);
-                System.out.println("[BAŞARILI] Yeni genel toplam: "
-                        + TarihVeMetinAraclari.paraFormatla(islem.genelToplamHesapla()));
+                // Interface referansı (Fiyatlandirilabilir) üzerinden iskonto ve KDV hesabı
+                Fiyatlandirilabilir fiyatlandirilabilir = islem;
+                double netTutar = fiyatlandirilabilir.iskontoUygula(yuzde);
+                System.out.println("[BAŞARILI] Net ara toplam: " + TarihVeMetinAraclari.paraFormatla(netTutar)
+                        + " | KDV: " + TarihVeMetinAraclari.paraFormatla(fiyatlandirilabilir.kdvHesapla())
+                        + " | Yeni genel toplam: " + TarihVeMetinAraclari.paraFormatla(islem.genelToplamHesapla()));
             } else if (alt == 2) {
                 String no = metinOku(scanner, "Faturası yazdırılacak İş Emri No: ");
                 Path dosya = MERKEZ.faturaDosyayaYazdir(no);
@@ -434,9 +498,18 @@ public class Main {
                 if (secim >= 1 && secim <= faturalar.size()) {
                     System.out.println(MERKEZ.faturaDosyadanOku(faturalar.get(secim - 1)));
                 }
+            } else if (alt == 4) {
+                System.out.println("Arka plan Runnable thread'i ile atölye raporu hazırlanıyor...");
+                System.out.println(MERKEZ.runnableIleAtolyeRaporuUret("Konsol Yönetici"));
             }
-        } catch (GecersizAracVerisiException | IOException | IllegalArgumentException e) {
-            System.out.println("[HATA] " + e.getMessage());
+        } catch (GecersizAracVerisiException e) {
+            System.out.println("[VERİ HATASI] " + e.getMessage());
+        } catch (IOException e) {
+            System.out.println("[DOSYA HATASI] " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("[GENEL HATA] " + e.getMessage());
+        } finally {
+            System.out.println("--- Dosya / Fatura modülü işlemi sonlandı ---");
         }
     }
 

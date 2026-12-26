@@ -27,7 +27,7 @@ public class ElektronikArizaIslemi extends ServisIslemi {
         super(tasit, aciklama, gerekenUzmanlik, atananUstaAdi, tahminiSureSaat);
         dogrulaYuksekVoltajYetkisi(tasit, gerekenUzmanlik, yuksekVoltajTestiGerekliMi);
         setObdArizaKodu(obdArizaKodu);
-        this.yazilimGuncellemesiYapildiMi = yazilimGuncellemesiYapildiMi;
+        setYazilimGuncellemesiYapildiMi(yazilimGuncellemesiYapildiMi);
         this.yuksekVoltajTestiGerekliMi = yuksekVoltajTestiGerekliMi;
     }
 
@@ -39,7 +39,7 @@ public class ElektronikArizaIslemi extends ServisIslemi {
         super(isEmriNo, tasit, aciklama, gerekenUzmanlik, atananUstaAdi, tahminiSureSaat);
         dogrulaYuksekVoltajYetkisi(tasit, gerekenUzmanlik, yuksekVoltajTestiGerekliMi);
         setObdArizaKodu(obdArizaKodu);
-        this.yazilimGuncellemesiYapildiMi = yazilimGuncellemesiYapildiMi;
+        setYazilimGuncellemesiYapildiMi(yazilimGuncellemesiYapildiMi);
         this.yuksekVoltajTestiGerekliMi = yuksekVoltajTestiGerekliMi;
     }
 
@@ -112,6 +112,11 @@ public class ElektronikArizaIslemi extends ServisIslemi {
 
     public boolean isYuksekVoltajTestiGerekliMi() {
         return yuksekVoltajTestiGerekliMi;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + " [OBD: " + obdArizaKodu + "]";
     }
 }
 

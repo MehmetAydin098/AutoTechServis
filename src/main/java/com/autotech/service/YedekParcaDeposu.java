@@ -1,6 +1,7 @@
 package com.autotech.service;
 
 import com.autotech.exception.UyumsuzParcaVeLiftException;
+import com.autotech.exception.YetersizStokException;
 import com.autotech.model.Tasit;
 import com.autotech.model.YakitVeMotorTipi;
 import com.autotech.util.TarihVeMetinAraclari;
@@ -37,7 +38,7 @@ public class YedekParcaDeposu {
             this.uyumluMotorTipi = uyumluMotorTipi;
             this.birimFiyat = Math.max(0, birimFiyat);
             this.stokAdedi = Math.max(0, stokAdedi);
-            this.kritikEsik = Math.max(0, kritikEsik);
+            setKritikEsik(Math.max(0, kritikEsik));
         }
 
         public String getParcaKodu() {
@@ -163,6 +164,30 @@ public class YedekParcaDeposu {
         }
         parca.setStokAdedi(parca.getStokAdedi() + adet);
         logEkle("STOK EKLENDİ: " + parca.getParcaKodu() + " (+" + adet + " -> " + parca.getStokAdedi() + " adet)");
+    }
+
+    /**
+     * Taşıt belirtmeden (evrensel / atölye sarf amaçlı) stok düşümü yapan overloaded metot.
+     */
+    public synchronized boolean stoktanDus(String parcaKodu, int adet, String ustaAdi)
+            throws UyumsuzParcaVeLiftException {
+        return stoktanDus(parcaKodu, adet, null, ustaAdi);
+    }
+
+    /**
+     * Thread-safe (synchronized) stok düşümü gerçekleştirir; stok yetersizse unchecked
+     * {@link YetersizStokException} fırlatır.
+     */
+    public synchronized void stoktanDusZorunlu(String parcaKodu, int adet, Tasit hedefTasit, String ustaAdi)
+            throws UyumsuzParcaVeLiftException {
+        YedekParca parca = parcaBul(parcaKodu);
+        if (parca == null) {
+            throw new IllegalArgumentException("Parça bulunamadı: " + parcaKodu);
+        }
+        boolean basarili = stoktanDus(parcaKodu, adet, hedefTasit, ustaAdi);
+        if (!basarili) {
+            throw new YetersizStokException(parca.getParcaKodu(), adet, parca.getStokAdedi());
+        }
     }
 
     /**

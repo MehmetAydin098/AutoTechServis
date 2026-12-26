@@ -96,5 +96,11 @@ public class AgirVasita extends Tasit {
         }
         this.havaliFrenBasinciBar = havaliFrenBasinciBar;
     }
+
+    @Override
+    public String toString() {
+        return super.toString() + String.format(Locale.forLanguageTag("tr-TR"), " | %.1f Ton / %d Dingil",
+                azamiYukTon, dingilSayisi);
+    }
 }
 

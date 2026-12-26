@@ -215,6 +215,7 @@
                     <HBox spacing="10" alignment="CENTER_LEFT">
                         <Label text="Arka Plan Takip Thread'i (Geciken Araçlar &amp; Kritik Stoklar)" styleClass="section-label"/>
                         <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Atölye Raporu Üret (Runnable)" styleClass="btn-success" onAction="#runnableAtolyeRaporuUret"/>
                         <Button text="Anlık Tarama Yap" styleClass="btn-primary" onAction="#anlikUyariTaramaYap"/>
                     </HBox>
 

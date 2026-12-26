@@ -2,6 +2,7 @@ package com.autotech.app;
 
 import com.autotech.exception.GecersizAracVerisiException;
 import com.autotech.exception.UyumsuzParcaVeLiftException;
+import com.autotech.exception.YetersizStokException;
 import com.autotech.model.BinekArac;
 import com.autotech.model.CekiciTir;
 import com.autotech.model.DizelBinekArac;
@@ -186,7 +187,9 @@ public class AnaEkranController {
         // Liftler tablosu
         colLiftKodu.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getLiftKodu()));
         colLiftAdi.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getLiftAdi()));
-        colLiftTipi.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getLiftTipiMetni()));
+        colLiftTipi.setCellValueFactory(d -> new SimpleStringProperty(
+                String.format("%s (Bölge %d / Sınıf %c)",
+                        d.getValue().getLiftTipiMetni(), d.getValue().getBolgeNo(), d.getValue().getSinifKodu())));
         colLiftKapasite.setCellValueFactory(d -> new SimpleStringProperty(
                 String.format(TarihVeMetinAraclari.TR_LOCALE, "%.1f Ton", d.getValue().getMaksKapasiteTon())));
         colLiftDurum.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getDurumMetni()));
@@ -657,18 +660,19 @@ public class AnaEkranController {
             adetDialog.showAndWait().ifPresent(adetStr -> {
                 try {
                     int adet = Integer.parseInt(adetStr.trim());
-                    boolean ok = merkez.isEmrineParcaEkleVeStoktanDus(
+                    merkez.isEmrineParcaEkleVeStoktanDus(
                             seciliEmir.getIsEmriNo(), parca.getParcaKodu(), adet, seciliEmir.getAtananUstaAdi());
-                    if (!ok) {
-                        uyariGoster(Alert.AlertType.WARNING, "Stok Yetersiz",
-                                "Depoda istenen miktarda stok bulunmamaktadır.");
-                    } else {
-                        tumGorunumleriYenile();
-                        txtFaturaOnizleme.setText(seciliEmir.faturaDetayiOlustur());
-                        lblDurumMesaji.setText("Parça eklendi ve stoktan düşüldü: " + parca.getParcaKodu());
-                    }
+                    tumGorunumleriYenile();
+                    txtFaturaOnizleme.setText(seciliEmir.faturaDetayiOlustur());
+                    lblDurumMesaji.setText("Parça eklendi ve stoktan düşüldü: " + parca.getParcaKodu());
+                } catch (YetersizStokException ex) {
+                    uyariGoster(Alert.AlertType.WARNING, "Stok Yetersiz",
+                            String.format("%s için %d adet istendi, ancak mevcut stok %d adet.",
+                                    ex.getParcaKodu(), ex.getTalepEdilenAdet(), ex.getMevcutStok()));
+                } catch (UyumsuzParcaVeLiftException ex) {
+                    uyariGoster(Alert.AlertType.ERROR, "Parça Uyumluluk Hatası", ex.getMessage());
                 } catch (Exception ex) {
-                    uyariGoster(Alert.AlertType.ERROR, "Parça Uyumluluk / Stok Hatası", ex.getMessage());
+                    uyariGoster(Alert.AlertType.ERROR, "İşlem Hatası", ex.getMessage());
                 }
             });
         });
@@ -885,6 +889,14 @@ public class AnaEkranController {
     }
 
     // ==================== UYARILAR & KAYIT & ÇIKIŞ ====================
+
+    @FXML
+    private void runnableAtolyeRaporuUret() {
+        String talepEden = aktifPersonel != null ? aktifPersonel.getAdSoyad() : "JavaFX Kullanıcısı";
+        String rapor = merkez.runnableIleAtolyeRaporuUret(talepEden);
+        txtUyarilar.setText(rapor);
+        lblDurumMesaji.setText("Runnable arka plan thread'i ile atölye raporu üretildi ve dosyaya kaydedildi.");
+    }
 
     @FXML
     private void anlikUyariTaramaYap() {

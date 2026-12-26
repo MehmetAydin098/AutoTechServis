@@ -23,8 +23,8 @@ public class DizelBinekArac extends BinekArac {
         super(plaka, sasiNo, marka, model, uretimYili, kilometre, musteriAdi,
                 YakitVeMotorTipi.DIZEL, kasaTipi, kapiSayisi, otomatikVites);
         setDpfDolulukOrani(dpfDolulukOrani);
-        this.enjektorArizasiVarMi = enjektorArizasiVarMi;
-        this.adBlueSistemiVarMi = adBlueSistemiVarMi;
+        setEnjektorArizasiVarMi(enjektorArizasiVarMi);
+        setAdBlueSistemiVarMi(adBlueSistemiVarMi);
     }
 
     /**
@@ -91,6 +91,11 @@ public class DizelBinekArac extends BinekArac {
 
     public void setAdBlueSistemiVarMi(boolean adBlueSistemiVarMi) {
         this.adBlueSistemiVarMi = adBlueSistemiVarMi;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + String.format(Locale.forLanguageTag("tr-TR"), " | DPF: %%%.1f", dpfDolulukOrani);
     }
 }
 

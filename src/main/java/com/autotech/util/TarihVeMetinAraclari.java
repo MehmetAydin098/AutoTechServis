@@ -90,7 +90,15 @@ public final class TarihVeMetinAraclari {
      * Tutarı Türk Lirası biçiminde (ör. "12.450,00 TL") formatlar.
      */
     public static String paraFormatla(double tutar) {
-        return String.format(TR_LOCALE, "%,.2f TL", tutar);
+        return paraFormatla(tutar, "TL");
+    }
+
+    /**
+     * Tutarı belirtilen para birimi sembolüyle formatlayan overloaded yardımcı metot.
+     */
+    public static String paraFormatla(double tutar, String paraBirimi) {
+        String birim = metinBosMu(paraBirimi) ? "TL" : paraBirimi.trim();
+        return String.format(TR_LOCALE, "%,.2f %s", tutar, birim);
     }
 
     /**

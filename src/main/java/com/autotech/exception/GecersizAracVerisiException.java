@@ -21,12 +21,6 @@ public class GecersizAracVerisiException extends Exception {
         this.hataliDeger = hataliDeger;
     }
 
-    public GecersizAracVerisiException(String mesaj, Throwable neden) {
-        super(mesaj, neden);
-        this.alanAdi = null;
-        this.hataliDeger = null;
-    }
-
     public String getAlanAdi() {
         return alanAdi;
     }

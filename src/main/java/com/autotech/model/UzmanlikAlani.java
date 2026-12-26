@@ -43,7 +43,7 @@ public enum UzmanlikAlani {
         return switch (this) {
             case MEKANIK_MOTOR -> !motorTipi.isAgirVasitaMotoruMu() && motorTipi.ictenYanmaliMi();
             case YUKSEK_VOLTAJ_EV -> motorTipi.isYuksekVoltajIcerir();
-            case AGIR_VASITA_MEKANIK -> motorTipi.isAgirVasitaMotoruMu();
+            case AGIR_VASITA_MEKANIK -> isAgirVasitaYetkiliMi() && motorTipi.isAgirVasitaMotoruMu();
             case ELEKTRONIK_DIAGNOSTIK, KAPORTA_EKSPERTIZ -> true;
         };
     }

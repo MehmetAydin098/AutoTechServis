@@ -26,7 +26,7 @@ public class MekanikOnarimIslemi extends ServisIslemi {
         super(tasit, aciklama, gerekenUzmanlik, atananUstaAdi, tahminiSureSaat);
         dogrulaLiftUyumlulugu(tasit, agirLiftKullanimi);
         this.agirLiftKullanimi = agirLiftKullanimi;
-        this.sarfMalzemeKullanildiMi = sarfMalzemeKullanildiMi;
+        setSarfMalzemeKullanildiMi(sarfMalzemeKullanildiMi);
         setSarfMalzemeUcreti(sarfMalzemeUcreti);
     }
 
@@ -38,7 +38,7 @@ public class MekanikOnarimIslemi extends ServisIslemi {
         super(isEmriNo, tasit, aciklama, gerekenUzmanlik, atananUstaAdi, tahminiSureSaat);
         dogrulaLiftUyumlulugu(tasit, agirLiftKullanimi);
         this.agirLiftKullanimi = agirLiftKullanimi;
-        this.sarfMalzemeKullanildiMi = sarfMalzemeKullanildiMi;
+        setSarfMalzemeKullanildiMi(sarfMalzemeKullanildiMi);
         setSarfMalzemeUcreti(sarfMalzemeUcreti);
     }
 
@@ -114,6 +114,11 @@ public class MekanikOnarimIslemi extends ServisIslemi {
                     "Sarf malzeme ücreti negatif olamaz.");
         }
         this.sarfMalzemeUcreti = sarfMalzemeUcreti;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + (agirLiftKullanimi ? " [Ağır Lift]" : " [Standart Lift]");
     }
 }
 

@@ -17,6 +17,9 @@ import com.autotech.model.YakitVeMotorTipi;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -29,6 +32,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Scanner;
 import java.util.stream.Stream;
 
 /**
@@ -37,10 +41,16 @@ import java.util.stream.Stream;
  */
 public final class DosyaIslemleri {
 
-    public static final Path VARSAYILAN_VERI_KLASORU = Path.of("veri");
-    public static final Path VARSAYILAN_TASIT_DOSYASI = VARSAYILAN_VERI_KLASORU.resolve("tasitlar.txt");
-    public static final Path VARSAYILAN_IS_EMRI_DOSYASI = VARSAYILAN_VERI_KLASORU.resolve("is_emirleri.txt");
-    public static final Path VARSAYILAN_FATURA_KLASORU = VARSAYILAN_VERI_KLASORU.resolve("faturalar");
+    private static final String VERI_KLASORU_ADI = "veri";
+    public static final Path VARSAYILAN_VERI_KLASORU = Path.of(VERI_KLASORU_ADI);
+    public static final Path VARSAYILAN_TASIT_DOSYASI =
+            Path.of(VERI_KLASORU_ADI + File.separator + "tasitlar.txt");
+    public static final Path VARSAYILAN_IS_EMRI_DOSYASI =
+            Path.of(VERI_KLASORU_ADI + File.separator + "is_emirleri.txt");
+    public static final Path VARSAYILAN_FATURA_KLASORU =
+            Path.of(VERI_KLASORU_ADI + File.separator + "faturalar");
+    public static final Path VARSAYILAN_RAPOR_DOSYASI =
+            Path.of(VERI_KLASORU_ADI + File.separator + "atolye_raporu.txt");
 
     private static final String ALAN_AYRACI = ";";
     private static final String LISTE_AYRACI = "||";
@@ -64,7 +74,7 @@ public final class DosyaIslemleri {
      */
     public static void tasitlariDosyayaKaydet(Collection<Tasit> tasitlar, Path dosyaYolu) throws IOException {
         ustKlasoruOlustur(dosyaYolu);
-        try (BufferedWriter yazici = Files.newBufferedWriter(dosyaYolu, StandardCharsets.UTF_8)) {
+        try (BufferedWriter yazici = new BufferedWriter(new FileWriter(dosyaYolu.toFile(), StandardCharsets.UTF_8))) {
             yazici.write("# AutoTechServis Tasit Kayitlari (UTF-8)");
             yazici.newLine();
             yazici.write("# TIP;PLAKA;SASI;MARKA;MODEL;YIL;KM;MUSTERI;MOTOR;DURUM;KABUL;TESLIM;LIFT;EKSPERTIZ;OZEL1;OZEL2;OZEL3;OZEL4;OZEL5;OZEL6;GECMIS");
@@ -87,7 +97,7 @@ public final class DosyaIslemleri {
         if (dosyaYolu == null || !Files.exists(dosyaYolu)) {
             return tasitlar;
         }
-        try (BufferedReader okuyucu = Files.newBufferedReader(dosyaYolu, StandardCharsets.UTF_8)) {
+        try (BufferedReader okuyucu = new BufferedReader(new FileReader(dosyaYolu.toFile(), StandardCharsets.UTF_8))) {
             String satir;
             int satirNo = 0;
             while ((satir = okuyucu.readLine()) != null) {
@@ -248,7 +258,7 @@ public final class DosyaIslemleri {
      */
     public static void isEmirleriniDosyayaKaydet(Collection<ServisIslemi> isEmirleri, Path dosyaYolu) throws IOException {
         ustKlasoruOlustur(dosyaYolu);
-        try (BufferedWriter yazici = Files.newBufferedWriter(dosyaYolu, StandardCharsets.UTF_8)) {
+        try (BufferedWriter yazici = new BufferedWriter(new FileWriter(dosyaYolu.toFile(), StandardCharsets.UTF_8))) {
             yazici.write("# AutoTechServis Is Emirleri (UTF-8)");
             yazici.newLine();
             yazici.write("# TUR;IS_EMRI_NO;PLAKA;ACIKLAMA;UZMANLIK;USTA;SURE;PARCA_MALIYET;ISKONTO;DURUM;OLUSTURMA;TAMAMLANMA;OZEL1;OZEL2;OZEL3;PARCALAR");
@@ -273,7 +283,7 @@ public final class DosyaIslemleri {
             return liste;
         }
         int enBuyukNo = 1000;
-        try (BufferedReader okuyucu = Files.newBufferedReader(dosyaYolu, StandardCharsets.UTF_8)) {
+        try (BufferedReader okuyucu = new BufferedReader(new FileReader(dosyaYolu.toFile(), StandardCharsets.UTF_8))) {
             String satir;
             int satirNo = 0;
             while ((satir = okuyucu.readLine()) != null) {
@@ -394,11 +404,18 @@ public final class DosyaIslemleri {
     // ==================== FATURA DOSYA İŞLEMLERİ ====================
 
     public static Path faturaYazdir(ServisIslemi islem) throws IOException {
-        return faturayiDosyayaYazdir(islem, VARSAYILAN_FATURA_KLASORU);
+        return faturaYazdir(islem, VARSAYILAN_FATURA_KLASORU);
     }
 
     /**
-     * Servis işleminin biçimlendirilmiş fatura detayını UTF-8 metin dosyası olarak kaydeder.
+     * Belirtilen klasöre fatura yazdıran overloaded yardımcı metot.
+     */
+    public static Path faturaYazdir(ServisIslemi islem, Path faturaKlasoru) throws IOException {
+        return faturayiDosyayaYazdir(islem, faturaKlasoru);
+    }
+
+    /**
+     * Servis işleminin biçimlendirilmiş fatura detayını FileWriter + BufferedWriter ile UTF-8 olarak kaydeder.
      */
     public static Path faturayiDosyayaYazdir(ServisIslemi islem, Path faturaKlasoru) throws IOException {
         if (islem == null) {
@@ -408,19 +425,42 @@ public final class DosyaIslemleri {
         String dosyaAdi = String.format("fatura_%s_%s.txt",
                 TarihVeMetinAraclari.dosyaAdiTemizle(islem.getIsEmriNo()),
                 TarihVeMetinAraclari.dosyaAdiTemizle(islem.getTasit().getPlaka()));
-        Path hedefDosya = faturaKlasoru.resolve(dosyaAdi);
-        Files.writeString(hedefDosya, islem.faturaDetayiOlustur(), StandardCharsets.UTF_8);
+        Path hedefDosya = Path.of(faturaKlasoru.toString() + File.separator + dosyaAdi);
+        try (BufferedWriter yazici = new BufferedWriter(new FileWriter(hedefDosya.toFile(), StandardCharsets.UTF_8))) {
+            yazici.write(islem.faturaDetayiOlustur());
+            yazici.newLine();
+        }
         return hedefDosya;
     }
 
     /**
-     * Daha önce dosyaya yazdırılmış bir faturanın tam içeriğini okur.
+     * Daha önce dosyaya yazdırılmış bir faturanın tam içeriğini Scanner(File) ve hasNextLine() ile okur.
      */
     public static String faturayiDosyadanOku(Path faturaDosyasi) throws IOException {
         if (faturaDosyasi == null || !Files.exists(faturaDosyasi)) {
             throw new IOException("Fatura dosyası bulunamadı: " + faturaDosyasi);
         }
-        return Files.readString(faturaDosyasi, StandardCharsets.UTF_8);
+        StringBuilder icerik = new StringBuilder();
+        File dosya = faturaDosyasi.toFile();
+        try (Scanner dosyaOkuyucu = new Scanner(dosya, StandardCharsets.UTF_8)) {
+            while (dosyaOkuyucu.hasNextLine()) {
+                icerik.append(dosyaOkuyucu.nextLine()).append(System.lineSeparator());
+            }
+        }
+        return icerik.toString();
+    }
+
+    /**
+     * Arka plan Runnable görevinin ürettiği atölye raporunu FileWriter + BufferedWriter ile kaydeder.
+     */
+    public static Path raporuDosyayaYazdir(String raporMetni) throws IOException {
+        ustKlasoruOlustur(VARSAYILAN_RAPOR_DOSYASI);
+        try (BufferedWriter yazici = new BufferedWriter(
+                new FileWriter(VARSAYILAN_RAPOR_DOSYASI.toFile(), StandardCharsets.UTF_8))) {
+            yazici.write(raporMetni == null ? "" : raporMetni);
+            yazici.newLine();
+        }
+        return VARSAYILAN_RAPOR_DOSYASI;
     }
 
     /**

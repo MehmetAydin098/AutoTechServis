@@ -21,7 +21,7 @@ public class BinekArac extends Tasit {
                 dogrulaBinekMotorTipi(yakitVeMotorTipi));
         setKasaTipi(kasaTipi);
         setKapiSayisi(kapiSayisi);
-        this.otomatikVites = otomatikVites;
+        setOtomatikVites(otomatikVites);
     }
 
     private static YakitVeMotorTipi dogrulaBinekMotorTipi(YakitVeMotorTipi motorTipi)
@@ -90,6 +90,11 @@ public class BinekArac extends Tasit {
 
     public void setOtomatikVites(boolean otomatikVites) {
         this.otomatikVites = otomatikVites;
+    }
+
+    @Override
+    public String toString() {
+        return super.toString() + " | Kasa: " + kasaTipi + " (" + (otomatikVites ? "Otomatik" : "Manuel") + ")";
     }
 }
 

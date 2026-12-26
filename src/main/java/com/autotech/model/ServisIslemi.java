@@ -77,9 +77,9 @@ public abstract class ServisIslemi implements Fiyatlandirilabilir {
         this.tasit = tasit;
         this.aciklama = aciklama.trim();
         this.gerekenUzmanlik = gerekenUzmanlik;
-        this.atananUstaAdi = atananUstaAdi.trim();
-        this.tahminiSureSaat = tahminiSureSaat;
-        this.parcaMaliyeti = 0.0;
+        setAtananUstaAdi(atananUstaAdi);
+        setTahminiSureSaat(tahminiSureSaat);
+        setParcaMaliyeti(0.0);
         this.iskontoYuzdesi = 0.0;
         this.durum = ServisDurumu.ONARIMDA;
         this.olusturmaTarihi = LocalDateTime.now();
@@ -118,6 +118,13 @@ public abstract class ServisIslemi implements Fiyatlandirilabilir {
     // --- Parça ekleme ve durum yönetimi ---
 
     /**
+     * İş emrine 1 adet evrensel yedek parça ekleyen overloaded yardımcı metot.
+     */
+    public void parcaEkle(String parcaAdi, double birimFiyat) throws UyumsuzParcaVeLiftException {
+        parcaEkle(parcaAdi, 1, birimFiyat, null);
+    }
+
+    /**
      * İş emrine yedek parça ekler; motor uyumluluğunu taşıt üzerinden denetler ve maliyete işler.
      */
     public void parcaEkle(String parcaAdi, int adet, double birimFiyat, YakitVeMotorTipi parcaMotorTipi)
@@ -134,7 +141,7 @@ public abstract class ServisIslemi implements Fiyatlandirilabilir {
         String parcaKaydi = String.format(Locale.forLanguageTag("tr-TR"),
                 "%s x%d (%.2f TL)", parcaAdi.trim(), adet, adet * birimFiyat);
         tasit.parcaDegistir(parcaKaydi, parcaMotorTipi);
-        this.parcaMaliyeti += (adet * birimFiyat);
+        setParcaMaliyeti(this.parcaMaliyeti + (adet * birimFiyat));
         this.kullanilanParcalar.add(parcaKaydi);
     }
 
@@ -266,7 +273,7 @@ public abstract class ServisIslemi implements Fiyatlandirilabilir {
         return atananUstaAdi;
     }
 
-    public void setAtananUstaAdi(String atananUstaAdi) throws GecersizAracVerisiException {
+    public final void setAtananUstaAdi(String atananUstaAdi) throws GecersizAracVerisiException {
         if (atananUstaAdi == null || atananUstaAdi.isBlank()) {
             throw new GecersizAracVerisiException("atananUstaAdi", atananUstaAdi, "Atanan usta adı boş olamaz.");
         }
@@ -277,7 +284,7 @@ public abstract class ServisIslemi implements Fiyatlandirilabilir {
         return tahminiSureSaat;
     }
 
-    public void setTahminiSureSaat(double tahminiSureSaat) throws GecersizAracVerisiException {
+    public final void setTahminiSureSaat(double tahminiSureSaat) throws GecersizAracVerisiException {
         if (tahminiSureSaat <= 0) {
             throw new GecersizAracVerisiException("tahminiSureSaat", tahminiSureSaat,
                     "Tahmini işlem süresi 0'dan büyük olmalıdır.");
@@ -289,7 +296,7 @@ public abstract class ServisIslemi implements Fiyatlandirilabilir {
         return parcaMaliyeti;
     }
 
-    protected void setParcaMaliyeti(double parcaMaliyeti) {
+    protected final void setParcaMaliyeti(double parcaMaliyeti) {
         if (parcaMaliyeti >= 0) {
             this.parcaMaliyeti = parcaMaliyeti;
         }
@@ -334,7 +341,7 @@ public abstract class ServisIslemi implements Fiyatlandirilabilir {
             this.durum = kayitliDurum;
         }
         if (kayitliParcaMaliyeti >= 0) {
-            this.parcaMaliyeti = kayitliParcaMaliyeti;
+            setParcaMaliyeti(kayitliParcaMaliyeti);
         }
         if (kayitliIskontoYuzdesi >= 0 && kayitliIskontoYuzdesi <= 100) {
             this.iskontoYuzdesi = kayitliIskontoYuzdesi;
