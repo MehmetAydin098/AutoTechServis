@@ -60,4 +60,4 @@ sorunsuz şekilde çalışmaya devam eder.
 
 6. YOUTUBE SUNUM VİDEOSU (LİSTE DIŞI / UNLISTED)
 ------------------------------------------------
-YouTube Sunum Bağlantısı: [BURAYA_UNLISTED_YOUTUBE_LINKINIZI_YAPISTIRIN]
+YouTube Sunum Bağlantısı: https://youtu.be/f0TwyO0HXbw
