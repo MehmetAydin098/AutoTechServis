@@ -838,12 +838,17 @@ public class ServisYonetimMerkezi {
         }
 
         double toplamKdv = 0.0;
+        List<MekanikOnarimIslemi> mekanikEmirler = new ArrayList<>();
         for (ServisIslemi islem : tutaraGoreEmirler) {
             // Interface referansı (Fiyatlandirilabilir) kullanımı
             Fiyatlandirilabilir fiyatlandirilabilir = islem;
             toplamKdv += fiyatlandirilabilir.kdvHesapla();
             faturaTutarlari.add(islem.genelToplamHesapla());
+            if (islem instanceof MekanikOnarimIslemi mekanik) {
+                mekanikEmirler.add(mekanik);
+            }
         }
+        Collections.sort(mekanikEmirler);
 
         double toplamKm = KayitDeposu.sayisalToplamHesapla(kilometreler);
         double toplamCiro = KayitDeposu.sayisalToplamHesapla(faturaTutarlari);
@@ -878,9 +883,18 @@ public class ServisYonetimMerkezi {
                 "Toplam Araç Kilometresi: %,.0f km | Lift Doluluk: %%%d (%d/%d)%n",
                 toplamKm, dolulukYuzdesi, doluLiftSayisi, LIFT_KODLARI.length));
         sb.append(String.format(TarihVeMetinAraclari.TR_LOCALE,
-                "Toplam Ciro: %s | Toplam KDV: %s%n%n",
+                "Toplam Ciro: %s | Toplam KDV: %s%n",
                 TarihVeMetinAraclari.paraFormatla(toplamCiro, "TL"),
                 TarihVeMetinAraclari.paraFormatla(toplamKdv)));
+        if (!mekanikEmirler.isEmpty()) {
+            MekanikOnarimIslemi enYuksekMekanik = mekanikEmirler.get(mekanikEmirler.size() - 1);
+            sb.append(String.format(TarihVeMetinAraclari.TR_LOCALE,
+                    "En Yüksek Mekanik İş Emri (Comparable): %s (%s)%n%n",
+                    enYuksekMekanik.getIsEmriNo(),
+                    TarihVeMetinAraclari.paraFormatla(enYuksekMekanik.genelToplamHesapla())));
+        } else {
+            sb.append("\n");
+        }
 
         sb.append("--- Marka Bazlı Ciro Dağılımı (TreeMap.entrySet) ---\n");
         TreeMap<String, Double> markaCiro = markaBazliCiroHaritasiGetir();

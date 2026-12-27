@@ -9,7 +9,7 @@ import java.util.Locale;
  * Motor, şanzıman, fren, süspansiyon ve yürüyen aksam gibi mekanik onarım
  * iş emirlerini temsil eder. Ağır lift gereksinimi ve sarf malzeme maliyetini yönetir.
  */
-public class MekanikOnarimIslemi extends ServisIslemi {
+public class MekanikOnarimIslemi extends ServisIslemi implements Comparable<MekanikOnarimIslemi> {
 
     private static final double STANDART_LIFT_KULLANIM_UCRETI = 200.0;
     private static final double AGIR_LIFT_KULLANIM_UCRETI = 600.0;
@@ -114,6 +114,18 @@ public class MekanikOnarimIslemi extends ServisIslemi {
                     "Sarf malzeme ücreti negatif olamaz.");
         }
         this.sarfMalzemeUcreti = sarfMalzemeUcreti;
+    }
+
+    @Override
+    public int compareTo(MekanikOnarimIslemi diger) {
+        if (diger == null) {
+            return 1;
+        }
+        int tutarFarki = Double.compare(this.genelToplamHesapla(), diger.genelToplamHesapla());
+        if (tutarFarki != 0) {
+            return tutarFarki;
+        }
+        return this.getIsEmriNo().compareToIgnoreCase(diger.getIsEmriNo());
     }
 
     @Override

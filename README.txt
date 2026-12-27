@@ -13,7 +13,7 @@ simülasyonu ve gecikme takibi süreçlerini yöneten Java uygulamasıdır.
 --------------------------------
 - Java Sürümü  : JDK 24 (pom.xml: maven.compiler.source / target = 24)
 - Derleme Aracı: Apache Maven 3.9+
-- Arayüz       : Konsol Menülü Arayüz (10 madde) + JavaFX 24.0.1 (Bonus GUI)
+- Arayüz       : Konsol Menülü Arayüz (10 madde) + JavaFX 23.0.1 (Bonus GUI)
 - Veritabanı   : PostgreSQL JDBC 42.7.4 (Bonus; kapalıysa otomatik dosya modu)
 
 3. DERLEME VE ÇALIŞTIRMA ADIMLARI
